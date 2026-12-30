@@ -100,6 +100,7 @@ private:
 };
 #endif
 
+#if HAVE_WAYLAND
 class WaylandOutputOrderWatcher : public OutputOrderWatcher
 {
     Q_OBJECT
@@ -111,3 +112,4 @@ private:
     bool hasAllScreens() const;
     QStringList m_pendingOutputOrder;
 };
+#endif // HAVE_WAYLAND

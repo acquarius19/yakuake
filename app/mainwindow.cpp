@@ -54,10 +54,18 @@
 #include <fixx11h.h>
 #endif
 
+#if HAVE_WAYLAND
 #include <KWayland/Client/connection_thread.h>
+#endif
+#if HAVE_WAYLAND
 #include <KWayland/Client/plasmashell.h>
+#endif
+#if HAVE_WAYLAND
 #include <KWayland/Client/registry.h>
+#endif
+#if HAVE_WAYLAND
 #include <KWayland/Client/surface.h>
+#endif
 
 #include "outputorderwatcher.h"
 
@@ -149,6 +157,7 @@ MainWindow::~MainWindow()
     delete m_skin;
 }
 
+#if HAVE_WAYLAND
 void MainWindow::initWayland()
 {
     if (!m_isWayland) {
@@ -172,7 +181,11 @@ void MainWindow::initWayland()
     registry->setup();
     connection->roundtrip();
 }
+#else
+void MainWindow::initWayland() {}
+#endif
 
+#if HAVE_WAYLAND
 void MainWindow::initWaylandSurface()
 {
     if (m_plasmaShellSurface) {
@@ -189,6 +202,9 @@ void MainWindow::initWaylandSurface()
         m_plasmaShellSurface->setSkipSwitcher(true);
     }
 }
+#else
+void MainWindow::initWaylandSurface() {}
+#endif
 
 bool MainWindow::queryClose()
 {
@@ -988,6 +1004,7 @@ void MainWindow::applySkin()
 
 void MainWindow::applyWindowProperties()
 {
+#if HAVE_WAYLAND
     if (m_isX11) {
         if (Settings::keepOpen() && !Settings::keepAbove()) {
             KX11Extras::clearState(winId(), NET::KeepAbove);
@@ -1005,6 +1022,7 @@ void MainWindow::applyWindowProperties()
 
     winId(); // make sure windowHandle() is created
     KWindowEffects::enableBlurBehind(windowHandle(), m_sessionStack->wantsBlur());
+#endif
 }
 
 void MainWindow::applyWindowGeometry()
@@ -1510,6 +1528,7 @@ void MainWindow::sharedPreHideWindow()
 
 void MainWindow::sharedAfterHideWindow()
 {
+#if HAVE_WAYLAND
     if (!Settings::rememberFullscreen()) {
         m_actionCollection->action(QStringLiteral("view-full-screen"))->setChecked(false);
         m_isFullscreen = false;
@@ -1522,6 +1541,7 @@ void MainWindow::sharedAfterHideWindow()
     m_plasmaShellSurface = nullptr;
 
     Q_EMIT windowClosed();
+#endif
 }
 
 void MainWindow::activate()

@@ -203,7 +203,11 @@ void AppearanceSettings::installSkin()
     else
         return;
 
-    m_installSkinFile.open();
+    if (!m_installSkinFile.open()) {
+        qWarning() << "Failed to open temporary skin file:" << m_installSkinFile.errorString();
+        cleanupAfterInstall();
+        return;
+    }
 
     KIO::CopyJob *job = KIO::copy(skinUrl, QUrl::fromLocalFile(m_installSkinFile.fileName()), KIO::JobFlag::HideProgressInfo | KIO::JobFlag::Overwrite);
     connect(job, &KIO::CopyJob::result, [=, this](KJob *job) {

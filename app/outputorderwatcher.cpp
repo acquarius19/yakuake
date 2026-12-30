@@ -14,9 +14,12 @@
 
 #include <KWindowSystem>
 
+#if HAVE_WAYLAND
 #include "qwayland-kde-output-order-v1.h"
 #include <QtWaylandClient/QWaylandClientExtension>
 #include <QtWaylandClient/QtWaylandClientVersion>
+
+#endif
 
 #if HAVE_X11
 #include <X11/Xlib.h>
@@ -27,6 +30,7 @@
 template<typename T>
 using ScopedPointer = QScopedPointer<T, QScopedPointerPodDeleter>;
 
+#if HAVE_WAYLAND
 class WaylandOutputOrder : public QWaylandClientExtensionTemplate<WaylandOutputOrder, &QtWayland::kde_output_order_v1::destroy>,
                            public QtWayland::kde_output_order_v1
 {
@@ -67,6 +71,8 @@ private:
     bool m_done = true;
 };
 
+#endif // HAVE_WAYLAND
+
 OutputOrderWatcher::OutputOrderWatcher(QObject *parent)
     : QObject(parent)
 {
@@ -91,11 +97,13 @@ OutputOrderWatcher *OutputOrderWatcher::instance(QObject *parent)
 #if HAVE_X11
     if (KWindowSystem::isPlatformX11()) {
         return new X11OutputOrderWatcher(parent);
-    } else
+    }
 #endif
-        if (KWindowSystem::isPlatformWayland()) {
+#if HAVE_WAYLAND
+    if (KWindowSystem::isPlatformWayland()) {
         return new WaylandOutputOrderWatcher(parent);
     }
+#endif
     // return default impl that does something at least
     return new OutputOrderWatcher(parent);
 }
@@ -319,8 +327,12 @@ void X11OutputOrderWatcher::roundtrip() const
         free(error);
     }
 }
-#endif
 
+
+
+#endif // HAVE_X11
+
+#if HAVE_WAYLAND
 WaylandOutputOrderWatcher::WaylandOutputOrderWatcher(QObject *parent)
     : OutputOrderWatcher(parent)
 {
@@ -382,6 +394,10 @@ void WaylandOutputOrderWatcher::refresh()
         Q_EMIT outputOrderChanged(m_outputOrder);
     }
 }
+
+
+
+#endif // HAVE_WAYLAND
 
 #include "outputorderwatcher.moc"
 

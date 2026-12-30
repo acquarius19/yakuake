@@ -43,11 +43,13 @@ ki18n_wrap_ui(yakuake
 if (Qt6_VERSION VERSION_GREATER_EQUAL "6.8.0")
     set(private_code_option  "PRIVATE_CODE")
 endif()
-qt6_generate_wayland_protocol_client_sources(yakuake
+if(WITH_WAYLAND)
+    qt6_generate_wayland_protocol_client_sources(yakuake
     ${private_code_option}
     FILES
         ${PLASMA_WAYLAND_PROTOCOLS_DIR}/kde-output-order-v1.xml
 )
+endif()
 
 kconfig_add_kcfg_files(yakuake config/settings.kcfgc)
 
@@ -74,9 +76,11 @@ target_link_libraries(yakuake
     KF6::WindowSystem
     KF6::StatusNotifierItem
     KF6::ColorScheme
-    Wayland::Client
-    Qt::WaylandClient
+#    # Wayland::Client
+   # Qt::WaylandClient
 )
+target_compile_definitions(yakuake PRIVATE HAVE_WAYLAND=$<BOOL:${WITH_WAYLAND}>)
+
 
 if(HAVE_X11)
     if(TARGET Qt6::Gui)
@@ -84,7 +88,7 @@ if(HAVE_X11)
     endif()
 endif()
 
-if(KWayland_FOUND)
+if(WITH_WAYLAND AND KWayland_FOUND)
   target_link_libraries(yakuake Plasma::KWaylandClient)
 endif()
 

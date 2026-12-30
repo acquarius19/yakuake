@@ -36,7 +36,15 @@ ecm_set_disabled_deprecation_versions(QT 6.10.0
 ### Security concerns about sendText and runCommand dbus methods being public
 option(REMOVE_SENDTEXT_RUNCOMMAND_DBUS_METHODS "yakuake: remove runCommand dbus methods" OFF)
 
-find_package(Qt6 ${QT_MIN_VERSION} CONFIG REQUIRED Core Widgets Svg WaylandClient)
+option(WITH_WAYLAND "Build with Wayland client support" ON)
+set(HAVE_WAYLAND ${WITH_WAYLAND})
+
+set(_yak_qt6_components Core Widgets Svg)
+if(WITH_WAYLAND)
+    list(APPEND _yak_qt6_components WaylandClient)
+endif()
+find_package(Qt6 ${QT_MIN_VERSION} CONFIG REQUIRED ${_yak_qt6_components})
+
 if (Qt6Gui_VERSION VERSION_GREATER_EQUAL "6.10.0")
    find_package(Qt6GuiPrivate ${QT_MIN_VERSION} REQUIRED NO_MODULE)
 endif()
@@ -60,7 +68,9 @@ find_package(KF6 ${KF_MIN_VERSION} REQUIRED
     ColorScheme
 )
 
-find_package(PlasmaWaylandProtocols REQUIRED)
+if(WITH_WAYLAND)
+    find_package(PlasmaWaylandProtocols REQUIRED)
+endif()
 
 option(WITH_X11 "Build with X11 integration" ON)
 if(WITH_X11)
@@ -71,7 +81,9 @@ else()
     set(HAVE_X11 FALSE)
 endif()
 
-find_package(KWayland CONFIG REQUIRED)
+if(WITH_WAYLAND)
+    find_package(KWayland CONFIG REQUIRED)
+endif()
 
 add_subdirectory(app)
 add_subdirectory(data)
@@ -85,3 +97,5 @@ kde_configure_git_pre_commit_hook(CHECKS CLANG_FORMAT)
 
 
 feature_summary(WHAT ALL FATAL_ON_MISSING_REQUIRED_PACKAGES)
+
+add_compile_definitions(HAVE_WAYLAND=$<BOOL:${WITH_WAYLAND}>)
